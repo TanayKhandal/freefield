@@ -15,6 +15,7 @@ import { flags } from "./flags.js";
 import { modelsStrip, startModels, redrawModels } from "./models.js";
 import { desktopIconCard } from "./desktop.js";
 import { mygpu } from "./mygpu.js";
+import { genvidLaunch } from "./genvid.js";
 
 const main = el("main", { id: "main", class: "view" });
 let bar = null;
@@ -47,10 +48,11 @@ function render({ keepScroll = false, keepPopover = false } = {}) {
   current?.dispose?.();
   current = view;
   main.replaceChildren(view.node);
+  if (!location.hash || location.hash === "#/") main.prepend(genvidLaunch(byId));
   bar?.update(view.active);
   if (!keepScroll) window.scrollTo(0, 0);
   const app = view.app;
-  document.title = app ? `${app.name} · Freefield` : "Freefield";
+  document.title = app ? `${app.name} · GEN VID` : "GEN VID Studio";
 }
 
 const strip = modelsStrip();   // under the top bar: a download on its way, apps waiting for a license
