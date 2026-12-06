@@ -113,7 +113,7 @@ export function topbar({ onLang }) {
     .map(([label, hash, ic]) => el("a", { class: "opt", href: hash, onclick: closePopover }, icon(ic), label))));
   const bar = el("header", { class: "topbar" },
     menuBtn,
-    el("a", { class: "logo", href: "#/", "aria-label": "Freefield" }, logoMark(), el("span", { class: "word" }, "freefield")),
+    el("a", { class: "logo", href: "#/", "aria-label": "GEN VID Studio" }, logoMark(), el("span", { class: "word" }, "GEN VID.")),
     nav,
     el("div", { class: "nav-right" }, vram, langBtn, gpuPill(), el("a", { class: "btn lime small cta", href: "#/image" }, icon("spark"), t("nav.create"))));
   attachMenus(bar, links);
