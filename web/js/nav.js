@@ -115,7 +115,7 @@ export function topbar({ onLang }) {
     menuBtn,
     el("a", { class: "logo", href: "#/", "aria-label": "GEN VID Studio" }, logoMark(), el("span", { class: "word" }, "GEN VID.")),
     nav,
-    el("div", { class: "nav-right" }, vram, langBtn, gpuPill(), el("a", { class: "btn lime small cta", href: "#/image" }, icon("spark"), t("nav.create"))));
+    el("div", { class: "nav-right" }, vram, langBtn, gpuPill(), el("a", { class: "btn lime small cta", href: "#/video" }, icon("spark"), t("nav.create"))));
   attachMenus(bar, links);
   if (!pollTimer) pollGpu();
   return {
