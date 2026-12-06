@@ -1,0 +1,13 @@
+/* GEN VID studio overlay. Retains upstream Freefield styles and attribution. */
+:root { --bg:#08090b; --bg-2:#0e1014; --panel:#13161b; --panel-2:#1b1f26; --panel-3:#252a33; --accent:#c5f65b; --accent-soft:rgba(197,246,91,.12); }
+.logo .word { font-weight:850; letter-spacing:-.07em; font-size:19px; }
+.gv-launch { max-width:1480px; margin:0 auto; padding:26px 22px 0; }
+.gv-hero { border:1px solid #292e35; border-radius:20px; padding:clamp(22px,4vw,48px); background:radial-gradient(ellipse at 100% 0%,#28351c 0%,transparent 55%),#111419; }
+.gv-eyebrow { color:var(--accent); font-size:11px; letter-spacing:.18em; font-weight:700; }
+.gv-hero h1 { font-size:clamp(32px,5vw,64px); line-height:1.02; letter-spacing:-.06em; margin:16px 0 12px; max-width:720px; }
+.gv-hero p { color:#a6adb8; max-width:580px; margin:0 0 24px; }
+.gv-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+.gv-tile { padding:16px; background:#191d24; border:1px solid #333943; border-radius:12px; display:flex; flex-direction:column; gap:7px; transition:border-color .15s; }
+.gv-tile:hover { border-color:var(--accent); }
+.gv-tile strong { font-size:15px; }.gv-tile small { color:#a6adb8; }.gv-tile span { color:var(--accent); font-size:10px; letter-spacing:.12em; }
+.gv-note { font-size:12px; margin-top:16px; color:#9b9ba3; }
