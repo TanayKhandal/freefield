@@ -25,7 +25,7 @@ function budgetPanel() {
   const p=node("details","","gv-budget"); p.append(node("summary","GPU budget planner","gv-budget-title"));
   const fields=node("div","","gv-fields"); p.append(fields);
   const inputs={};
-  for(const [key,label,value,min,max,step] of [["rate","GPU $/hour",.69,0,20,.01],["hours","Hours/day",4,0,24,.5],["days","Days/month",30,0,31,1],["storage","Network volume GB",200,0,10000,1],["storageRate","Storage $/GB/month",.07,0,10,.01],["containerGB","Container GB",30,0,10000,1],["fx","INR per USD",90,1,1000,1],["tax","Tax provision %",18,0,100,1],["hosting","Hosting INR",0,0,100000,1]]) {
+  for(const [key,label,value,min,max,step] of [["rate","GPU $/hour",.69,0,20,.01],["hours","Hours/day",4,0,24,.5],["days","Days/month",30,0,31,1],["storage","Network volume GB",200,0,10000,1],["storageRate","Storage $/GB/month",.09,0,10,.01],["containerGB","Container GB",30,0,10000,1],["fx","INR per USD",90,1,1000,1],["tax","Tax provision %",18,0,100,1],["hosting","Hosting INR",0,0,100000,1]]) {
     const l=node("label",label), input=node("input"); input.type="number"; input.min=min;input.max=max;input.step=step;input.value=value;input.required=true;l.append(input);fields.append(l);inputs[key]=input;
   }
   const result=node("p","","gv-budget-result");result.setAttribute("aria-live","polite");p.append(result,node("small","Assumes a full month of network storage and $0.10/GB/month for container storage prorated over 720 hours. FX and tax are estimates. Not live RunPod billing or an automatic spend cap."));
@@ -35,24 +35,21 @@ function budgetPanel() {
 export function genvidLaunch(byId) {
   const wrap=node("section","","gv-launch"),hero=node("div","","gv-hero");wrap.append(hero);
   const copy=node("div","","gv-copy"); hero.append(copy);
-  copy.append(node("div","GEN VID / CREATIVE OPERATING SYSTEM","gv-eyebrow"),node("h1","Make motion. Own the engine."),node("p","Direct your next shot with open-weight models, reference-driven motion and a GPU you control."));
+  copy.append(node("div","KYNORA   /   MOTION STUDIO","gv-eyebrow"),node("h1","New shot"),node("p","Start with a still frame or describe a scene."));
   const actions=node("div","","gv-actions");copy.append(actions);
-  if(byId.has("video"))actions.append(link("Start creating","#/app/video","gv-primary"));
-  actions.append(link("Generation library","#/library","gv-secondary"),link("All workflows","#/apps","gv-secondary"));
-  const featured=byId.get("cinema-video")?.example ?? byId.get("video")?.example;
-  const screen=node("div","","gv-screen");hero.append(screen);
-  if(featured?.poster){const img=node("img");img.src=featured.poster;img.alt="Freefield example generation";screen.append(img);}
-  else screen.append(node("div","GV / 01","gv-monogram"));
-  screen.append(node("span",featured?.poster?"UPSTREAM LAB EXAMPLE":"YOUR STUDIO / OPEN WEIGHTS","gv-screen-label"));
-  const header=node("div","","gv-section-head");header.append(node("h2","Production tools"),node("span","WORKFLOW-DRIVEN / GPU REQUIRED"));wrap.append(header);
+  if(byId.has("video"))actions.append(link("Image to video  ↗","#/app/video","gv-primary"));
+  if(byId.has("video-t2v"))actions.append(link("Text to video  ↗","#/app/video-t2v","gv-secondary"));
+  actions.append(link("My library","#/library","gv-secondary"));
+  hero.append(node("div","AFTERGLOW   /   01","gv-screen-label"));
+  const header=node("div","","gv-section-head");header.append(node("h2","Toolbox"),link("All workflows ↗","#/apps"));wrap.append(header);
   const controls=node("div","","gv-controls"),tabs=node("div","","gv-tabs"),search=node("input");search.type="search";search.placeholder="Search tools";search.setAttribute("aria-label","Search production tools");controls.append(tabs,search);wrap.append(controls);
   let group="All";const grid=node("div","","gv-grid");wrap.append(grid);
   const render=()=>{grid.replaceChildren();const tools=selectTools(byId,search.value,group);
-    for(const {id,title,desc,group,app} of tools){const a=link("","#/app/"+id,"gv-tile");const media=node("div","","gv-media");const ex=app.example;if(ex?.poster || (ex?.type==="image" && ex?.card)){const img=node("img");img.src=ex.poster||ex.card;img.alt="";img.loading="lazy";media.append(img);}else media.append(node("span",title.slice(0,2).toUpperCase(),"gv-initial"));a.append(media);const body=node("div","","gv-tile-body");body.append(node("span",group.toUpperCase(),"gv-category"),node("strong",title),node("small",desc));a.append(body);grid.append(a);}
+    for(const {id,title,desc,group,app} of tools){const a=link("","#/app/"+id,"gv-tile");const media=node("div","","gv-media");const ex=app.example;if(ex?.poster || (ex?.type==="image" && ex?.card)){const img=node("img");img.src=ex.poster||ex.card;img.alt="";img.loading="lazy";media.append(img);}else media.append(node("span",String(grid.childElementCount+1).padStart(2,"0"),"gv-initial"));a.append(media);const body=node("div","","gv-tile-body");body.append(node("span",group.toUpperCase(),"gv-category"),node("strong",title),node("small",desc));a.append(body);grid.append(a);}
     if(!tools.length)grid.append(node("p","No matching workflows.","gv-note"));
   };
   for(const name of ["All",...GROUPS.map(([n])=>n)]){const b=node("button",name);b.type="button";b.setAttribute("aria-pressed",String(name===group));b.onclick=()=>{group=name;for(const x of tabs.children)x.setAttribute("aria-pressed",String(x===b));render()};tabs.append(b);}
   search.addEventListener("input",render);render();
-  wrap.append(budgetPanel(),node("p","Powered by Freefield and ComfyUI. Workflow availability, model licenses and VRAM determine which apps can run.","gv-note"));
+  wrap.append(budgetPanel(),node("p","KYNORA   /   Built on Freefield and ComfyUI","gv-note"));
   return wrap;
 }
