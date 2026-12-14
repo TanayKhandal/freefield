@@ -8,7 +8,8 @@ import {
 } from "./catalog.js";
 import { exampleItem, thumb, hoverPlay, fullMedia, playWhenVisible, optionTile, optionThumb } from "./media.js";
 import { flags, flagButton } from "./flags.js";
-import { feed, feedView, hooks } from "./feed.js";
+import { gpuState } from "./nav.js";
+import { statusText, feed, feedView, hooks } from "./feed.js";
 import { openPainter, maskPreview } from "./paint.js";
 import { needNode, needText, needFor } from "./models.js";
 import { mygpu, variantFor, setVariant, recommendedVariant, versionFit } from "./mygpu.js";
@@ -133,6 +134,10 @@ function buildForm(app, { randomSeed = false } = {}) {
 
 /** Validate, then submit `count` runs. Returns false when something is missing (and shows what). */
 async function submit(app, ui) {
+  if (gpuState.data?.configured === false) {
+    toast("Preview only. Connect a GPU before generating.", { error:true });
+    return false;
+  }
   const missing = missingInputs(app);
   ui.clearMissing?.();
   if (missing.length) {
@@ -330,6 +335,8 @@ function genButton(app, onClick, { wide = false } = {}) {
     title: !app.runnable ? (app.status === "draft" ? t("ws.draft") : t("ws.noworkflow"))
       : need ? needText(app, variant) : est ? t("ws.est", { gpu: est.gpu }) : null },
     t("ws.generate"), est ? el("span", { class: "cost" }, icon("spark"), fmtShort(est.seconds)) : el("span", { class: "cost" }, icon("spark")));
+  b.dataset.knOriginal = b.disabled ? "disabled" : "enabled";
+  if(gpuState.data?.configured===false)b.disabled=true;
   b.addEventListener("click", async () => {
     if (b.dataset.busy) return;
     b.dataset.busy = "1";
@@ -937,7 +944,36 @@ function mainArea(app, layout, disposers) {
   denseBtn.onclick = () => { dense = !dense; store.set("dense", dense); denseBtn.setAttribute("aria-pressed", String(dense)); draw(); };
   draw();
   disposers.push(() => disposeBody?.());
-  return el("section", { class: "ws-main" }, el("div", { class: "ws-top" }, tabs, el("div", { class: "right" }, denseBtn)), body);
+  const status = el("span", {class:"kn-status",role:"status"});
+  const queue = el("div", {class:"kn-queue"});
+  const models = [
+    ["video","LTX-2.5 · Image to video"],["video-t2v","LTX-2.5 · Text to video"],
+    ["wan-i2v","Wan 2.2 · Image to video"],["wan-t2v","Wan 2.2 · Text to video"],
+    ["camera-moves","Wan · Camera control"],["motion-transfer","Wan · Motion transfer"],
+    ["upscale-video","Upscale video"],["smooth","Frame interpolation"]
+  ].filter(([id])=>byId.has(id));
+  const picker = el("select",{"aria-label":"Video workflow",onchange:e=>{
+    if (e.target.value) location.hash="#/app/"+e.target.value;
+  }},el("option",{value:""},"Switch video workflow"),...models.map(([id,label])=>
+    el("option",{value:id},label+(byId.get(id).status==="draft"?" · Untested":""))));
+  picker.value=models.some(([id])=>id===app.id)?app.id:"";
+  const refresh = () => {
+    const gpu=gpuState.data;
+    status.textContent=!gpu?"Checking GPU…":!gpu.configured?"Preview · GPU disconnected":gpu.problem?"GPU needs attention":gpu.waking?"GPU starting":gpu.warm?"GPU warm":"GPU configured";
+    const runs=feed.active();
+    queue.replaceChildren(...runs.map(entry=>el("a",{href:"#/app/"+entry.app},
+      byId.get(entry.app)?.name || entry.app," · ",statusText(entry))));
+    queue.hidden=!runs.length;
+    for (const button of document.querySelectorAll(".ws .generate")) {
+      if (!button.dataset.knOriginal) button.dataset.knOriginal=button.disabled?"disabled":"enabled";
+      button.disabled=button.dataset.knOriginal==="disabled" || gpu?.configured===false;
+    }
+  };
+  gpuState.listeners.add(refresh);
+  disposers.push(feed.on(refresh),()=>gpuState.listeners.delete(refresh));
+  queueMicrotask(()=>{if(status.isConnected)refresh()});
+  return el("section", { class: "ws-main" },
+    el("div",{class:"kn-desk"},el("a",{href:"#/"},"← Studio"),picker,status),queue, el("div", { class: "ws-top" }, tabs, el("div", { class: "right" }, denseBtn)), body);
 }
 
 // ------------------------------------------------------------------ the view

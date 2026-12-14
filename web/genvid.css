@@ -53,3 +53,20 @@
 @media(max-width:1000px){.gv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.gv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gv-hero{padding:148px 18px 24px}.gv-hero:before{inset:0 0 26%;background-position:center}.gv-hero:after{background:linear-gradient(transparent 14%,#100d10 68%)}.gv-screen-label{display:none}.gv-tile-body{padding:12px}.gv-tile strong{font-size:15px}.gv-tabs button{padding:8px;font-size:12px}.gv-launch .gv-eyebrow{color:white}.topbar .logo .word{font-size:16px}.topbar{gap:8px}.gv-primary,.gv-secondary{padding:10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.gv-tile:hover img{transform:none}}
+
+/* KYNORA editing workspace */
+.kn-desk,.kn-queue{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff18;font-size:13px}
+.kn-desk select{background:#201e1e;color:#fff6ef;border:1px solid #403936;border-radius:8px;padding:10px;max-width:100%;font:inherit}
+.kn-status{margin-left:auto;color:#ffab82;font:12px monospace}
+.kn-queue[hidden]{display:none}.kn-queue a,.gv-review{font-size:13px;color:#ff996e;border:1px solid #583728;border-radius:8px;padding:10px 14px}
+.gv-review{display:inline-block;margin-top:24px}
+.kn-queue a:hover,.gv-review:hover{background:#2c1912}
+.ws .side,.ws .composer{background:#151414;border-color:#373231}
+.ws .side-foot{background:#171514;border-top:1px solid #393130}
+.ws .ws-hero{border:1px solid #3a2b27;background:radial-gradient(ellipse at top left,#402015,transparent 70%),#151313;border-radius:14px}
+.ws .ws-hero h1{font-weight:600;letter-spacing:-.055em;text-transform:none}
+.ws .generate:not(:disabled){background:#ff7543;color:#170d08}
+.ws .generate:disabled{cursor:not-allowed;opacity:.55}
+.kn-draft{position:absolute;z-index:1;top:12px;left:8px;padding:5px;background:#100e0d;color:#ffad89;font:10px monospace;border-radius:4px}
+.gv-tile:focus-visible,.kn-desk select:focus-visible,.gv-review:focus-visible{outline:2px solid coral;outline-offset:2px}
+@media(max-width:760px){.kn-desk{gap:8px}.kn-desk select{order:3;width:100%;min-height:44px}.kn-status{font-size:11px}.ws .generate{min-height:44px}.gv-tabs{row-gap:8px}.gv-controls .gv-tabs button{min-height:40px}.gv-tile-body{overflow-wrap:anywhere}}

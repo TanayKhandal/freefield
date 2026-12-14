@@ -1,6 +1,7 @@
 // GEN VID dashboard. All generation routes use the upstream catalog and runner.
 export const GROUPS = [
   ["Create", [["video","Image to video","LTX-2.5 · audio and motion"],["video-t2v","Text to video","LTX-2.5 · prompt to clip"],["cinema-video","Cinema Studio","Cinematic looks and camera moves"],["camera-moves","Camera motion","Wan 2.2 Fun Camera"]]],
+  ["Wan 2.2", [["wan-i2v","Image to video","A14B · Test workflow"],["wan-t2v","Text to video","A14B · Test workflow"]]],
   ["Characters", [["motion-transfer","Motion transfer","Animate with a driving video"],["character","Character reference","Create reusable character imagery"],["talking","Talking character","Animate speech"]]],
   ["Finish", [["upscale-video","Video upscale","Enhance generated clips"],["smooth","Frame interpolation","Smooth motion"],["reframe","Reframe","Adapt video composition"],["effects","Visual effects","Explore motion effects"]]]
 ];
@@ -45,11 +46,13 @@ export function genvidLaunch(byId) {
   const controls=node("div","","gv-controls"),tabs=node("div","","gv-tabs"),search=node("input");search.type="search";search.placeholder="Search tools";search.setAttribute("aria-label","Search production tools");controls.append(tabs,search);wrap.append(controls);
   let group="All";const grid=node("div","","gv-grid");wrap.append(grid);
   const render=()=>{grid.replaceChildren();const tools=selectTools(byId,search.value,group);
-    for(const {id,title,desc,group,app} of tools){const a=link("","#/app/"+id,"gv-tile");const media=node("div","","gv-media");const ex=app.example;if(ex?.poster || (ex?.type==="image" && ex?.card)){const img=node("img");img.src=ex.poster||ex.card;img.alt="";img.loading="lazy";media.append(img);}else media.append(node("span",String(grid.childElementCount+1).padStart(2,"0"),"gv-initial"));a.append(media);const body=node("div","","gv-tile-body");body.append(node("span",group.toUpperCase(),"gv-category"),node("strong",title),node("small",desc));a.append(body);grid.append(a);}
+    for(const {id,title,desc,group,app} of tools){const a=link("","#/app/"+id,"gv-tile");if(app.status==="draft")a.append(node("span","UNTESTED","kn-draft"));const media=node("div","","gv-media");const ex=app.example;if(ex?.poster || (ex?.type==="image" && ex?.card)){const img=node("img");img.src=ex.poster||ex.card;img.alt="";img.loading="lazy";media.append(img);}else media.append(node("span",String(grid.childElementCount+1).padStart(2,"0"),"gv-initial"));a.append(media);const body=node("div","","gv-tile-body");body.append(node("span",group.toUpperCase(),"gv-category"),node("strong",title),node("small",desc));a.append(body);grid.append(a);}
     if(!tools.length)grid.append(node("p","No matching workflows.","gv-note"));
   };
   for(const name of ["All",...GROUPS.map(([n])=>n)]){const b=node("button",name);b.type="button";b.setAttribute("aria-pressed",String(name===group));b.onclick=()=>{group=name;for(const x of tabs.children)x.setAttribute("aria-pressed",String(x===b));render()};tabs.append(b);}
   search.addEventListener("input",render);render();
-  wrap.append(budgetPanel(),node("p","KYNORA   /   Built on Freefield and ComfyUI","gv-note"));
+  const review=link("Open client screening ↗","/client","gv-review");
+  review.target="_blank";review.rel="noopener noreferrer";
+  wrap.append(review,budgetPanel(),node("p","KYNORA   /   Built on Freefield and ComfyUI","gv-note"));
   return wrap;
 }
