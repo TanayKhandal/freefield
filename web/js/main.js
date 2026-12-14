@@ -23,6 +23,7 @@ let current = null;
 
 function route() {
   const hash = location.hash || "#/";
+  if (hash === "#/") return { node: genvidLaunch(byId), active: "home" };
   const m = /^#\/app\/([\w-]+)/.exec(hash);
   if (m) {
     const view = workspaceView(m[1]);
@@ -48,11 +49,10 @@ function render({ keepScroll = false, keepPopover = false } = {}) {
   current?.dispose?.();
   current = view;
   main.replaceChildren(view.node);
-  if (!location.hash || location.hash === "#/") main.prepend(genvidLaunch(byId));
   bar?.update(view.active);
   if (!keepScroll) window.scrollTo(0, 0);
   const app = view.app;
-  document.title = app ? `${app.name} · GEN VID` : "GEN VID Studio";
+  document.title = app ? `${app.name} · KYNORA` : "KYNORA Studio";
 }
 
 const strip = modelsStrip();   // under the top bar: a download on its way, apps waiting for a license
