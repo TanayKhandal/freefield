@@ -9,10 +9,12 @@ export function selectTools(byId, query = "", group = "All") {
   return GROUPS.flatMap(([name, tools]) => group !== "All" && group !== name ? [] :
     tools.filter(([id,title,desc]) => byId.has(id) && [id,title,desc,byId.get(id)?.name,byId.get(id)?.summary].join(" ").toLowerCase().includes(q)).map(([id,title,desc]) => ({id,title,desc,group:name,app:byId.get(id)})));
 }
-export function estimateBudget({rate=.55,hours=4,days=30,storage=200,storageRate=.07,fx=90,tax=18,hosting=500,limit=10000}={}) {
-  const vals = [rate,hours,days,storage,storageRate,fx,tax,hosting,limit];
+export function estimateBudget({rate=.55,hours=4,days=30,storage=200,storageRate=.07,containerGB=0,fx=90,tax=18,hosting=500,limit=10000}={}) {
+  const vals = [rate,hours,days,storage,storageRate,containerGB,fx,tax,hosting,limit];
   if (vals.some(v=>!Number.isFinite(v)||v<0) || hours>24 || days>31 || fx===0 || limit===0) throw new RangeError("Invalid budget inputs");
-  const compute=rate*hours*days, disk=storage*storageRate, total=(compute+disk)*fx*(1+tax/100)+hosting;
+  // Container disk is billed only while running. Estimate using a 30-day month.
+  const containerHourly=containerGB*0.10/720;
+  const compute=rate*hours*days, disk=storage*storageRate+containerHourly*hours*days, total=(compute+disk)*fx*(1+tax/100)+hosting;
   return {compute,disk,total,remaining:limit-total,maxRate:hours*days?Math.max(0,((limit-hosting)/(fx*(1+tax/100))-disk)/(hours*days)):null};
 }
 function node(tag, text="", cls="") {
@@ -23,10 +25,10 @@ function budgetPanel() {
   const p=node("details","","gv-budget"); p.append(node("summary","GPU budget planner","gv-budget-title"));
   const fields=node("div","","gv-fields"); p.append(fields);
   const inputs={};
-  for(const [key,label,value,min,max,step] of [["rate","GPU $/hour",.55,0,20,.01],["hours","Hours/day",4,0,24,.5],["days","Days/month",30,0,31,1],["storage","Storage GB",200,0,10000,1],["storageRate","Storage $/GB/month",.07,0,10,.01],["fx","INR per USD",90,1,1000,1],["tax","Tax provision %",18,0,100,1],["hosting","Hosting INR",500,0,100000,1]]) {
+  for(const [key,label,value,min,max,step] of [["rate","GPU $/hour",.69,0,20,.01],["hours","Hours/day",4,0,24,.5],["days","Days/month",30,0,31,1],["storage","Network volume GB",200,0,10000,1],["storageRate","Storage $/GB/month",.07,0,10,.01],["containerGB","Container GB",30,0,10000,1],["fx","INR per USD",90,1,1000,1],["tax","Tax provision %",18,0,100,1],["hosting","Hosting INR",0,0,100000,1]]) {
     const l=node("label",label), input=node("input"); input.type="number"; input.min=min;input.max=max;input.step=step;input.value=value;input.required=true;l.append(input);fields.append(l);inputs[key]=input;
   }
-  const result=node("p","","gv-budget-result");result.setAttribute("aria-live","polite");p.append(result,node("small","Planning estimate only. Not live RunPod billing or an automatic spend cap."));
+  const result=node("p","","gv-budget-result");result.setAttribute("aria-live","polite");p.append(result,node("small","Assumes a full month of network storage and $0.10/GB/month for container storage prorated over 720 hours. FX and tax are estimates. Not live RunPod billing or an automatic spend cap."));
   const recalc=()=>{try{if(Object.values(inputs).some(i=>!i.checkValidity()))throw Error(); const b=estimateBudget(Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.valueAsNumber])));const fmt=v=>"₹"+Math.round(v).toLocaleString("en-IN");result.textContent=fmt(b.total)+" / month · "+fmt(Math.abs(b.remaining))+(b.remaining>=0?" remaining":" over budget")+(b.maxRate===null?"":" · ceiling $"+b.maxRate.toFixed(3)+"/hr");result.classList.toggle("over",b.remaining<0);}catch{result.textContent="Enter valid nonnegative numbers within the indicated ranges."}};
   fields.addEventListener("input",recalc);recalc();return p;
 }
