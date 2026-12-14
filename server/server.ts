@@ -29,6 +29,7 @@
 // FREEFIELD_MAX_UPLOAD_MB, and each visitor sees only their own runs. Hosted or not, requests from other sites are
 // refused (guard.ts foreign()). FREEFIELD_OUT moves out/ (history, the run count), FREEFIELD_HOST the listening address.
 // web/examples/ holds one example per app, written by lab/publish.py; /api/apps carries it along.
+import { review, readCode } from "./review.ts";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
@@ -365,8 +366,9 @@ const server = createServer(async (req, res) => {
     const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
     const refusedOrigin = foreign(req, origins);
     if (refusedOrigin) return send(res, 403, { error: refusedOrigin });
+    if (parts[0] === "client") return await review(req,res,url,root,sendFile);
     if (guard.passcode) {
-      const key = url.searchParams.get("key");
+      const key = req.method==="POST" && url.pathname==="/" ? await readCode(req) : url.searchParams.get("key");
       const cookie = key !== null ? guard.login(key, !plainHttpToIp(req)) : null;
       if (cookie) {   // the passcode leaves the address bar and lives on as a cookie
         url.searchParams.delete("key");
@@ -376,7 +378,7 @@ const server = createServer(async (req, res) => {
       if (!guard.admits(req.headers.cookie)) {
         if (parts[0] === "api") return send(res, 401, { error: "this demo needs its passcode: open the link you were given" });
         res.writeHead(401, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-        return res.end(alwaysOn ? ownerDoor(alwaysOn, String(req.headers["accept-language"] ?? "")) : DOOR_HTML);
+        return res.end(alwaysOn ? ownerDoor(alwaysOn, String(req.headers["accept-language"] ?? "")) : DOOR_HTML.replace('method="get"','method="post"'));
       }
     }
     const visitor = guard.visitor(req.headers.cookie, !plainHttpToIp(req));   // hosted: this browser's id; locally undefined (no filter)
