@@ -32,22 +32,28 @@ export async function review(req:IncomingMessage,res:ServerResponse,url:URL,root
   res.setHeader("Referrer-Policy","no-referrer");
   res.setHeader("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
   const key = process.env.KYNORA_CLIENT_PASSCODE;
+  const owner = process.env.FREEFIELD_PASSCODE;
   const end = (status:number,html="")=>{res.writeHead(status,{"content-type":"text/html; charset=utf-8"});res.end(html)};
-  if (!key || key.length<16 || !process.env.FREEFIELD_PASSCODE || key===process.env.FREEFIELD_PASSCODE) return end(404);
+  if (!key || key.length<16 || !owner || key.trim().length<16 || key.trim()===owner.trim()) return end(404);
   const session = req.headers.cookie?.match(/(?:^|; *)kn_review=([\d]+\.[a-f0-9]{64})(?:;|$)/)?.[1] ?? "";
   const expiry = Number(session.split(".")[0]);
   const allowed = expiry>Date.now() && equal(session,ticket(key,expiry));
   if(req.method==="POST" && url.pathname==="/client"){
-    const code=await readCode(req);
-    if(equal(code,key)||code==="logout"){
-      const logout=code==="logout";
+    const code=(await readCode(req)).trim();
+    // This endpoint only issues a screening cookie, including for the studio owner.
+    const clientMatch=equal(code,key.trim());
+    const ownerMatch=equal(code,owner) && owner.trim().length>=16;
+    const logout=code==="logout";
+    if(clientMatch || ownerMatch || logout){
       res.writeHead(303,{location:"/client","set-cookie":"kn_review="+(logout?"":ticket(key,Date.now()+14400000))+"; Path=/client; Max-Age="+(logout?0:14400)+"; HttpOnly; SameSite=Strict; Secure"});
       return res.end();
     }
   } else if(req.method!=="GET" && req.method!=="HEAD")return end(405);
   if(!allowed || req.method==="POST") return end(401,DOOR_HTML.replace('method="get" action="/"','method="post" action="/client"')
+    .replace('autocomplete="current-password"','autocomplete="off" autocapitalize="none" spellcheck="false"')
+    .replace('>PASSCODE</label>','>CLIENT PASSCODE</label>')
     .replace("PRIVATE ACCESS","CLIENT SCREENING").replace("Enter studio","Screening room").replace("Open studio","Watch reel")
-    .replace("Use your studio passcode to continue.",req.method==="POST"?"Incorrect passcode. Please try again.":"Enter the client passcode to view the private reel."));
+    .replace("Use your studio passcode to continue.",req.method==="POST"?"That code didn’t match. Paste the client passcode from your invitation.":"Use the client passcode shared with you to watch the reel."));
   const available=reels.filter(([id])=>existsSync(join(root,"web","examples",id,"full.mp4")));
   if(url.pathname!=="/client" && url.pathname!=="/client/"){
     for(const [id] of available)for(const name of ["poster.jpg","full.mp4"]){

@@ -18,6 +18,14 @@ test("client screening is isolated and restricted to approved samples",async()=>
  const login=(key:string)=>fetch("http://127.0.0.1:"+addr.port+"/client",{method:"POST",redirect:"manual",body:new URLSearchParams({key})});
  assert.equal((await get()).status,401);
  assert.equal((await login("invalid")).status,401);
+ const padded=await login("  "+code+"  ");
+ assert.equal(padded.status,303);
+ const ownerLogin=await login(process.env.FREEFIELD_PASSCODE!);
+ assert.equal(ownerLogin.status,303);
+ const limited=ownerLogin.headers.get("set-cookie")!.split(";")[0];
+ assert.equal(Guard.fromEnv("unused").admits(limited),false);
+ assert.equal((await get("",limited)).status,200);
+ assert.equal((await login(code.slice(1))).status,401);
  const r=await login(code);assert.equal(r.status,303);
  const cookie=r.headers.get("set-cookie")!.split(";")[0];
  assert.ok(!cookie.includes(code));assert.equal(Guard.fromEnv("unused").admits(cookie),false);
