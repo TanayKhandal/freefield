@@ -2,7 +2,7 @@
 // Everything about an app's form comes from its app.json; this file only decides where it shows up.
 import { api, store } from "./util.js";
 import { lang } from "./i18n.js";
-import { localizeApp } from "./app-locale.js";
+import { studioApp } from "./app-locale.js";
 import { mygpu, fitOn } from "./mygpu.js";
 
 export let apps = [];
@@ -19,7 +19,7 @@ export async function loadCatalog() {
   hosted = Boolean(d.hosted);
   modelsPanel = Boolean(d.models_panel);
   mygpu.liteHere = Boolean(d.lite_here);
-  apps = d.apps.filter((a) => DEV || !a.id.startsWith("smoke")).map((a) => localizeApp(a, () => lang));
+  apps = d.apps.filter((a) => DEV || !a.id.startsWith("smoke")).map((a) => studioApp(a, () => lang));
   byId.clear();
   for (const a of apps) byId.set(a.id, a);
   return apps;

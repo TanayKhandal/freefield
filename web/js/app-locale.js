@@ -38,7 +38,7 @@ export function studioCopy(value) {
   return text;
 }
 
-function displayFields(source, getLanguage, keys, russian = {}) {
+function displayFields(source, getLanguage, keys, russian = {}, present = value => value) {
   const result = { ...source };
   for (const key of keys) {
     if (!(key in source)) continue;
@@ -46,28 +46,32 @@ function displayFields(source, getLanguage, keys, russian = {}) {
       enumerable: true,
       get: () => {
         const value = getLanguage() === "ru" && key in russian ? russian[key] : appText(source[key], getLanguage());
-        return key === "notes" ? value : studioCopy(value);
+        return key === "notes" ? value : present(value);
       },
     });
   }
   return result;
 }
 
-export function localizeApp(app, getLanguage) {
-  const result = displayFields(app, getLanguage, ["name", "summary", "higgsfield_feature", "mode_label", "notes"]);
+export function studioApp(app, getLanguage) {
+  return localizeApp(app, getLanguage, studioCopy);
+}
+
+export function localizeApp(app, getLanguage, present) {
+  const result = displayFields(app, getLanguage, ["name", "summary", "higgsfield_feature", "mode_label", "notes"], {}, present);
   result.inputs = app.inputs.map((input) => {
     // Human stature is "Рост"; pixel and camera height elsewhere is "Высота".
     const russian = app.id === "ai-influencer" && input.id === "stature" ? { label: "Рост" } : {};
-    const localized = displayFields(input, getLanguage, ["label", "help", "placeholder"], russian);
+    const localized = displayFields(input, getLanguage, ["label", "help", "placeholder"], russian, present);
     // A translated hint must never replace the actual generation default.
     if (["text", "textarea"].includes(input.type) && typeof input.default === "string") Object.defineProperty(localized, "displayDefault", {
       get: () => appText(input.default, getLanguage()),
     });
-    if (input.options) localized.options = input.options.map((option) => displayFields(option, getLanguage, ["label"]));
+    if (input.options) localized.options = input.options.map((option) => displayFields(option, getLanguage, ["label"], {}, present));
     return localized;
   });
-  result.outputs = app.outputs.map((output) => displayFields(output, getLanguage, ["label"]));
-  if (app.presets) result.presets = app.presets.map((preset) => displayFields(preset, getLanguage, ["label"]));
+  result.outputs = app.outputs.map((output) => displayFields(output, getLanguage, ["label"], {}, present));
+  if (app.presets) result.presets = app.presets.map((preset) => displayFields(preset, getLanguage, ["label"], {}, present));
   if (app.credits) Object.defineProperty(result, "credits", {
     enumerable: true,
     get: () => app.credits.map((credit) => appText(credit, getLanguage())),
