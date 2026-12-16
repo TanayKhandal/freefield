@@ -61,20 +61,22 @@ export const FEATURED = [{ id: "recast", tag: "featured" }, { id: "speak", tag: 
  *  labelled with the first model it uses, so the video and audio models come before FLUX 3 Klein, which many video
  *  apps use only to prepare a frame. */
 export const MODELS = [
-  { name: "LTX-2.5 22B", file: "ltx-2.5-22b", app: "video", note: ["Image to video, IC-LoRAs and VFX", "Imagen a video, IC-LoRAs y VFX", "Изображение в видео, IC-LoRA и визуальные эффекты"] },
-  { name: "MiniMax H3", file: "minimax_h3_", app: "h3-video", note: ["Video with sound, extend, reshoot", "Video con sonido, extender y re-shoot", "Видео со звуком, продолжение и пересъёмка"] },
-  { name: "Wan 2.1 I2V 14B", file: "wan2.1_i2v", app: "effects", note: ["24 effect LoRAs and Bullet Time", "24 LoRAs de efectos y Bullet Time", "24 LoRA эффектов и эффект остановки времени"] },
-  { name: "Wan 2.2 Fun Camera", file: "wan2.2_fun_camera", app: "camera-moves", note: ["Camera moves", "Movimientos de cámara", "Движения камеры"] },
-  { name: "Wan Animate 2", file: "wan_animate", app: "motion-transfer", note: ["The motion of a driving clip", "El movimiento de otro clip", "Движения из видеообразца"] },
-  { name: "SCAIL-2 + SAM 3.1", file: "SCAIL", app: "recast", note: ["Swap the actor of a clip", "Cambia al actor de un clip", "Замена актёра в ролике"] },
-  { name: "SeedVR2 3B", file: "seedvr2", app: "upscale-video", note: ["Video and image upscale", "Escalado de video y de imagen", "Повышение разрешения видео и изображений"] },
-  { name: "MiniMax Music 3", file: "minimax_music3", app: "music", note: ["Songs with lyrics", "Canciones con letra", "Песни с текстом"] },
-  { name: "Stable Audio 3", file: "stable_audio_3", app: "sfx", note: ["Sound effects and instrumental music", "Efectos de sonido y música instrumental", "Звуковые эффекты и инструментальная музыка"] },
-  { name: "Qwen-Image-Edit 2509", file: "qwen_image_edit", app: "relight", note: ["Light, angles and the next shot", "Luz, ángulos y la siguiente toma", "Свет, ракурсы и следующий кадр"] },
-  { name: "Krea 2 Turbo", file: "krea2_turbo", app: "styles", note: ["Styles with Krea's LoRAs", "Estilos con los LoRAs de Krea", "Стили с LoRA от Krea"] },
-  { name: "MOSS-Image", file: "moss_image", app: "moss-image", note: ["Layout prompts", "Prompts con layout", "Промпты с компоновкой"] },
-  { name: "Z-Image Turbo", file: "z_image_turbo", app: "z-image", note: ["Fast drafts", "Borradores rápidos", "Быстрые черновики"] },
-  { name: "FLUX 3 Image Klein", file: "flux3-image-klein", app: "create-image", note: ["Text to image and every edit", "Texto a imagen y todas las ediciones", "Изображения по тексту и любое редактирование"] },
+  { name: "KYNORA Motion · Image", file: "wan2.2_i2v_high_noise", app: "wan-i2v", note: ["Animate a still", "Animar una imagen", "Анимация фото"] },
+  { name: "KYNORA Motion · Text", file: "wan2.2_t2v_high_noise", app: "wan-t2v", note: ["Direct a scene", "Dirigir una escena", "Создать сцену"] },
+  { name: "KYNORA Flow", file: "ltx-2.5-22b", app: "video", note: ["Image to video, IC-LoRAs and VFX", "Imagen a video, IC-LoRAs y VFX", "Изображение в видео, IC-LoRA и визуальные эффекты"] },
+  { name: "KYNORA Director", file: "minimax_h3_", app: "h3-video", note: ["Video with sound, extend, reshoot", "Video con sonido, extender y re-shoot", "Видео со звуком, продолжение и пересъёмка"] },
+  { name: "KYNORA FX", file: "wan2.1_i2v", app: "effects", note: ["24 effect LoRAs and Bullet Time", "24 LoRAs de efectos y Bullet Time", "24 LoRA эффектов и эффект остановки времени"] },
+  { name: "KYNORA Orbit", file: "wan2.2_fun_camera", app: "camera-moves", note: ["Camera moves", "Movimientos de cámara", "Движения камеры"] },
+  { name: "KYNORA Mimic", file: "wan_animate", app: "motion-transfer", note: ["The motion of a driving clip", "El movimiento de otro clip", "Движения из видеообразца"] },
+  { name: "KYNORA Recast", file: "SCAIL", app: "recast", note: ["Swap the actor of a clip", "Cambia al actor de un clip", "Замена актёра в ролике"] },
+  { name: "KYNORA Focus", file: "seedvr2", app: "upscale-video", note: ["Video and image upscale", "Escalado de video y de imagen", "Повышение разрешения видео и изображений"] },
+  { name: "KYNORA Score", file: "minimax_music3", app: "music", note: ["Songs with lyrics", "Canciones con letra", "Песни с текстом"] },
+  { name: "KYNORA Foley", file: "stable_audio_3", app: "sfx", note: ["Sound effects and instrumental music", "Efectos de sonido y música instrumental", "Звуковые эффекты и инструментальная музыка"] },
+  { name: "KYNORA Relight", file: "qwen_image_edit", app: "relight", note: ["Light, angles and the next shot", "Luz, ángulos y la siguiente toma", "Свет, ракурсы и следующий кадр"] },
+  { name: "KYNORA Palette", file: "krea2_turbo", app: "styles", note: ["Styles with Krea's LoRAs", "Estilos con los LoRAs de Krea", "Стили с LoRA от Krea"] },
+  { name: "KYNORA Canvas", file: "moss_image", app: "moss-image", note: ["Layout prompts", "Prompts con layout", "Промпты с компоновкой"] },
+  { name: "KYNORA Flash", file: "z_image_turbo", app: "z-image", note: ["Fast drafts", "Borradores rápidos", "Быстрые черновики"] },
+  { name: "KYNORA Still", file: "flux3-image-klein", app: "create-image", note: ["Text to image and every edit", "Texto a imagen y todas las ediciones", "Изображения по тексту и любое редактирование"] },
 ];
 export const usesModel = (app, m) => app.models.some((x) => x.name.includes(m.file));
 /** The model an app is built on, for a one-line label ("FLUX 3 Image Klein"); null for the model-free apps. */

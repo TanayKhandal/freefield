@@ -220,8 +220,8 @@ const WHERE: Record<string, { en: string; es: string }> = {
     es: "Está en el log del pod en RunPod (Logs), en la línea que empieza con Passcode, y en el link de arriba de esa línea." },
   "Vast.ai": { en: "It is in the instance's log on Vast.ai, on the line that starts with Passcode, and in the link above it.",
     es: "Está en el log de la instancia en Vast.ai, en la línea que empieza con Passcode, y en el link de arriba de esa línea." },
-  "this computer": { en: "It is in the window of the Freefield launcher, and in the container's log (docker logs freefield).",
-    es: "Está en la ventana del lanzador de Freefield, y en el log del contenedor (docker logs freefield)." },
+  "this computer": { en: "It is in the window of the KYNORA launcher, and in the container's log (docker logs freefield).",
+    es: "Está en la ventana del lanzador de KYNORA, y en el log del contenedor (docker logs freefield)." },
 };
 
 /** The door of a pod or of your own GPU: the same form, and where its owner finds the passcode. */

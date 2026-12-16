@@ -11,13 +11,43 @@ export function appText(text, locale) {
   return locale === "ru" && typeof text === "string" && Object.hasOwn(RU_APP_TEXT, text) ? RU_APP_TEXT[text] : text;
 }
 
+// Only brand display copy. Never transform prompt data, model files, licenses or API identifiers.
+const studioLabels = [
+  [/\bWan(?:\s*2\.2)? Fun Camera\b/gi, "Orbit"],
+  [/\bWan Animate(?: 2)?\b/gi, "Mimic"],
+  [/\bWan\s*2\.1(?: I2V 14B)?\b/gi, "FX"],
+  [/\bWan(?:\s*2\.2)?(?: A14B)?\b/g, "Motion"],
+  [/\bLTX(?:[- ]2(?:\.5)?)?(?: 22B)?\b/g, "Flow"],
+  [/\bMiniMax Music 3\b/g, "Score"],
+  [/\bMiniMax H3\b/g, "Director"],
+  [/\bStable Audio 3\b/g, "Foley"],
+  [/\bFLUX[ .]3(?: Image)?(?: Klein)?\b/gi, "Still"],
+  [/\bSeedVR2(?: 3B)?\b/gi, "Focus"],
+  [/\bQwen-Image-Edit(?: 2509)?\b/gi, "Relight"],
+  [/\bKrea(?: 2 Turbo)?\b/g, "Palette"],
+  [/\bMOSS-Image\b/g, "Canvas"],
+  [/\bZ-Image(?: Turbo)?\b/g, "Flash"],
+  [/\bSCAIL-2\b/g, "Recast"],
+  [/\bSAM 3\.1\b/g, "Mask"],
+  [/\b(?:Gemma 4|Qwen 3\.5|Qwen3-VL)\b/g, "Prompt"],
+];
+export function studioCopy(value) {
+  if (typeof value !== "string") return value;
+  let text = value.replace(/\bFreefield\b/g,"KYNORA");
+  for (const [pattern, family] of studioLabels) text = text.replace(pattern, "KYNORA " + family);
+  return text;
+}
+
 function displayFields(source, getLanguage, keys, russian = {}) {
   const result = { ...source };
   for (const key of keys) {
     if (!(key in source)) continue;
     Object.defineProperty(result, key, {
       enumerable: true,
-      get: () => getLanguage() === "ru" && key in russian ? russian[key] : appText(source[key], getLanguage()),
+      get: () => {
+        const value = getLanguage() === "ru" && key in russian ? russian[key] : appText(source[key], getLanguage());
+        return key === "notes" ? value : studioCopy(value);
+      },
     });
   }
   return result;

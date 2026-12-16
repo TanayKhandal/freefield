@@ -89,17 +89,10 @@ export function icon(name, cls = "") {
   return svg;
 }
 
-/** The Freefield mark: three rows of a field, the middle one free. */
+/** KYNORA studio mark. */
 export function logoMark() {
-  const svg = el("svg", { svg: true, class: "mark", viewBox: "0 0 32 32", "aria-hidden": "true" });
-  svg.append(
-    el("rect", { svg: true, x: "1", y: "1", width: "30", height: "30", rx: "9", fill: "#e8ff5a" }),
-    el("path", { svg: true, d: "M8 11.5h16", stroke: "#11140a", "stroke-width": "3", "stroke-linecap": "round" }),
-    el("path", { svg: true, d: "M8 16.5h9", stroke: "#11140a", "stroke-width": "3", "stroke-linecap": "round" }),
-    el("circle", { svg: true, cx: "22.5", cy: "16.5", r: "1.9", fill: "#11140a" }),
-    el("path", { svg: true, d: "M8 21.5h12", stroke: "#11140a", "stroke-width": "3", "stroke-linecap": "round" }),
-  );
-  return svg;
+  return el("svg", { svg:true, class:"mark", viewBox:"0 0 32 32", "aria-hidden":"true" },
+    el("path",{svg:true,fill:"#ff632f",d:"M2 3h8v26H2zM11 16L22 3h10L21 16l11 13H22z"}));
 }
 
 /** Small bits of live state shared between modules (the GPU pill writes, cards read). */

@@ -5,12 +5,12 @@ import { existsSync } from "node:fs";
 import { DOOR_HTML } from "./guard.ts";
 
 const reels = [
-  ["video","Window light","Image to video","LTX-2.5"],
-  ["camera-moves","Camera studies","Camera movement","Wan 2.2 Fun Camera"],
-  ["video-t2v","From a prompt","Text to video","LTX-2.5"],
-  ["cinema-video","Look development","Cinema studio","LTX-2.5"],
-  ["motion-transfer","Performance","Motion transfer","Wan 2.2"],
-  ["upscale-video","Finishing","Video upscale","Post-production"],
+  ["video","Window light","Image to video","KYNORA Flow"],
+  ["camera-moves","Camera studies","Camera movement","KYNORA Orbit"],
+  ["video-t2v","From a prompt","Text to video","KYNORA Flow"],
+  ["cinema-video","Look development","Cinema studio","KYNORA Cinema"],
+  ["motion-transfer","Performance","Motion transfer","KYNORA Mimic"],
+  ["upscale-video","Finishing","Video upscale","KYNORA Focus"],
 ];
 const equal = (a:string,b:string) => Buffer.byteLength(a)===Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a),Buffer.from(b));
 function ticket(key:string, expiry:number) {
@@ -52,6 +52,7 @@ export async function review(req:IncomingMessage,res:ServerResponse,url:URL,root
   if(!allowed || req.method==="POST") return end(401,DOOR_HTML.replace('method="get" action="/"','method="post" action="/client"')
     .replace('autocomplete="current-password"','autocomplete="off" autocapitalize="none" spellcheck="false"')
     .replace('>PASSCODE</label>','>CLIENT PASSCODE</label>')
+    .replace("KYNORA — Private Studio","KYNORA — Client Screening")
     .replace("PRIVATE ACCESS","CLIENT SCREENING").replace("Enter studio","Screening room").replace("Open studio","Watch reel")
     .replace("Use your studio passcode to continue.",req.method==="POST"?"That code didn’t match. Paste the client passcode from your invitation.":"Use the client passcode shared with you to watch the reel."));
   const available=reels.filter(([id])=>existsSync(join(root,"web","examples",id,"full.mp4")));
@@ -73,7 +74,7 @@ video{display:block;width:100%;height:min(63vh,55vw);background:#050505;border-r
 nav{display:grid;align-content:start;gap:8px}a{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:9px;border:1px solid #292725;background:#171615;border-radius:10px}a:hover,a[aria-current=true]{border-color:coral;background:#271a14}img{width:32%;aspect-ratio:1.38;object-fit:cover;border-radius:6px}span{display:grid;gap:6px}button{background:transparent;color:inherit;border:1px solid #444;padding:9px 14px;border-radius:20px;cursor:pointer}footer{border-top:1px solid #333}article{min-width:0}
 @media(max-width:820px){section{grid-template-columns:1fr}header small{display:none}video{height:49svh}img{max-width:104px}.line{align-items:flex-start;flex-direction:column;gap:4px}}
 </style><main><header><b>KYNORA</b><small>PRIVATE SCREENING</small><form method="post" action="/client"><button name="key" value="logout">Sign out</button></form></header>
-<section><article><div class="line"><h1>${title}</h1><em>${model}</em></div><video controls playsinline preload="metadata" poster="/client/${id}/poster.jpg" src="/client/${id}/full.mp4"></video><p>${kind} · Sample footage from the Freefield lab. This preview is read-only.</p></article><nav aria-label="Screening list">
+<section><article><div class="line"><h1>${title}</h1><em>${model}</em></div><video controls playsinline preload="metadata" poster="/client/${id}/poster.jpg" src="/client/${id}/full.mp4"></video><p>${kind} · Sample footage · Read-only preview</p></article><nav aria-label="Screening list">
 ${available.map(([key,name,label],i)=>`<a href="/client?shot=${key}" aria-current="${key===id}"><img alt="" src="/client/${key}/poster.jpg"><span><small>0${i+1} / ${label}</small>${name}</span></a>`).join("")}
-</nav></section><footer>Motion studies · KYNORA<span>Private preview</span></footer></main></html>`);
+</nav></section><footer>Motion studies · KYNORA<details><summary>Credits</summary>Sample footage from the Freefield lab. Workflows use LTX-2.5, Wan and other open models.</details></footer></main></html>`);
 }

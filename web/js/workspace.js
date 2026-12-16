@@ -908,8 +908,8 @@ function howTab(app) {
   return el("div", { class: "how-grid" },
     el("div", { class: "card" }, el("h3", {}, icon("layers"), t("how.pipeline")), el("p", {}, t("how.pipeline.d", { id: app.id })),
       el("div", { class: "statline" }, el("span", {}, `${t("how.pack")}: ${app.pack}`), el("span", {}, app.status === "ready" ? t("status.ready") : t("tag.draft")),
-        app.higgsfield_feature ? el("span", {}, `${t("how.equiv")}: ${app.higgsfield_feature}`) : null),
-      app.runnable || app.status === "draft" ? el("p", { class: "row" }, el("a", { class: "btn small", href: `/api/apps/${app.id}/workflow`, download: `freefield-${app.id}.json` },
+        el("span", {}, "KYNORA Studio")),
+      app.runnable || app.status === "draft" ? el("p", { class: "row" }, el("a", { class: "btn small", href: `/api/apps/${app.id}/workflow`, download: `kynora-${app.id.replace(/^wan-/, "motion-")}.json` },
         icon("download"), t("how.workflow")), el("span", { class: "dim", style: { fontSize: "12.5px" } }, t("how.workflow.d"))) : null,
       el("p", {}, t("how.download")), el("pre", { class: "code" }, `modal run infra/modal_app.py::download --pack ${app.pack}`
         + (app.lite ? `\nmodal run infra/modal_app.py::download --pack ${app.lite.pack}   # ${t("ver.lite")}` : "")),
@@ -947,10 +947,11 @@ function mainArea(app, layout, disposers) {
   const status = el("span", {class:"kn-status",role:"status"});
   const queue = el("div", {class:"kn-queue"});
   const models = [
-    ["video","LTX-2.5 · Image to video"],["video-t2v","LTX-2.5 · Text to video"],
-    ["wan-i2v","Wan 2.2 · Image to video"],["wan-t2v","Wan 2.2 · Text to video"],
-    ["camera-moves","Wan · Camera control"],["motion-transfer","Wan · Motion transfer"],
-    ["upscale-video","Upscale video"],["smooth","Frame interpolation"]
+    ["video","KYNORA Flow · Image to video"],["video-t2v","KYNORA Flow · Text to video"],
+    ["cinema-video","KYNORA Cinema · Cinema studio"],
+    ["wan-i2v","KYNORA Motion · Image to video"],["wan-t2v","KYNORA Motion · Text to video"],
+    ["camera-moves","KYNORA Orbit · Camera control"],["motion-transfer","KYNORA Mimic · Motion transfer"],
+    ["upscale-video","KYNORA Focus · Upscale"],["smooth","KYNORA Smooth · Interpolation"]
   ].filter(([id])=>byId.has(id));
   const picker = el("select",{"aria-label":"Video workflow",onchange:e=>{
     if (e.target.value) location.hash="#/app/"+e.target.value;

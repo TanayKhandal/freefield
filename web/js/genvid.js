@@ -1,9 +1,9 @@
-// GEN VID dashboard. All generation routes use the upstream catalog and runner.
+// KYNORA dashboard. All generation routes use the upstream catalog and runner.
 export const GROUPS = [
-  ["Create", [["video","Image to video","LTX-2.5 · audio and motion"],["video-t2v","Text to video","LTX-2.5 · prompt to clip"],["cinema-video","Cinema Studio","Cinematic looks and camera moves"],["camera-moves","Camera motion","Wan 2.2 Fun Camera"]]],
-  ["Wan 2.2", [["wan-i2v","Image to video","A14B · Test workflow"],["wan-t2v","Text to video","A14B · Test workflow"]]],
-  ["Characters", [["motion-transfer","Motion transfer","Animate with a driving video"],["character","Character reference","Create reusable character imagery"],["talking","Talking character","Animate speech"]]],
-  ["Finish", [["upscale-video","Video upscale","Enhance generated clips"],["smooth","Frame interpolation","Smooth motion"],["reframe","Reframe","Adapt video composition"],["effects","Visual effects","Explore motion effects"]]]
+  ["Create", [["video","Image to video","KYNORA Flow · audio and motion"],["video-t2v","Text to video","KYNORA Flow · prompt to clip"],["cinema-video","Cinema Studio","KYNORA Cinema · Looks and camera moves"],["camera-moves","Camera motion","KYNORA Orbit"]]],
+  ["KYNORA Motion", [["wan-i2v","Image to video","A still frame to a moving shot"],["wan-t2v","Text to video","Direct a scene from a prompt"]]],
+  ["Characters", [["motion-transfer","Motion transfer","KYNORA Mimic · Match a driving clip"],["character","Character reference","Create reusable character imagery"],["talking","Talking character","Animate speech"]]],
+  ["Finish", [["upscale-video","Video upscale","KYNORA Focus · Enhance detail"],["smooth","Frame interpolation","KYNORA Smooth · Frame interpolation"],["reframe","Reframe","Adapt video composition"],["effects","Visual effects","Explore motion effects"]]]
 ];
 export function selectTools(byId, query = "", group = "All") {
   const q = query.trim().toLowerCase();
@@ -53,6 +53,9 @@ export function genvidLaunch(byId) {
   search.addEventListener("input",render);render();
   const review=link("Open client screening ↗","/client","gv-review");
   review.target="_blank";review.rel="noopener noreferrer";
-  wrap.append(review,budgetPanel(),node("p","KYNORA   /   Built on Freefield and ComfyUI","gv-note"));
+  wrap.append(review,budgetPanel(),node("p","KYNORA   /   Motion Studio","gv-note"));
+  const credits=node("details","","gv-note");
+  credits.append(node("summary","Technology and credits"),node("p","KYNORA is a workflow interface built on Freefield and ComfyUI. Flow uses LTX-2.5. Motion, Orbit and Mimic use Wan workflows. See each workflow for its original models and licenses."));
+  wrap.append(credits);
   return wrap;
 }
