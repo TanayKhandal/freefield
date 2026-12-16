@@ -15,6 +15,7 @@ import { flags } from "./flags.js";
 import { modelsStrip, startModels, redrawModels } from "./models.js";
 import { desktopIconCard } from "./desktop.js";
 import { mygpu } from "./mygpu.js";
+import { genvidLaunch } from "./genvid.js";
 
 const main = el("main", { id: "main", class: "view" });
 let bar = null;
@@ -22,6 +23,7 @@ let current = null;
 
 function route() {
   const hash = location.hash || "#/";
+  if (hash === "#/") return { node: genvidLaunch(byId), active: "home" };
   const m = /^#\/app\/([\w-]+)/.exec(hash);
   if (m) {
     const view = workspaceView(m[1]);
@@ -50,7 +52,7 @@ function render({ keepScroll = false, keepPopover = false } = {}) {
   bar?.update(view.active);
   if (!keepScroll) window.scrollTo(0, 0);
   const app = view.app;
-  document.title = app ? `${app.name} · Freefield` : "Freefield";
+  document.title = app ? `${app.name} · KYNORA` : "KYNORA Studio";
 }
 
 const strip = modelsStrip();   // under the top bar: a download on its way, apps waiting for a license

@@ -1,7 +1,7 @@
 // The top bar: studios (with a menu of their apps on hover, menu.js), featured apps, the "My GPU" chip (the card size
 // every app is judged against, gpupicker.js), language, and the GPU pill that tells whether the backend is warm (and
 // wakes it on request; looking never starts it).
-import { el, icon, logoMark, api, popover, closePopover, toast, live } from "./util.js";
+import { el, icon, api, popover, closePopover, toast, live } from "./util.js";
 import { t, lang, LANGS, setLang } from "./i18n.js";
 import { byId, FEATURED } from "./catalog.js";
 import { attachMenus } from "./menu.js";
@@ -83,11 +83,11 @@ function gpuPill() {
 export function topbar({ onLang }) {
   gpuState.listeners.clear();   // a rebuilt bar (language change) replaces the old pill
   const items = [
-    ["explore", "#/", "compass"], ["image", "#/image", "image"], ["video", "#/video", "video"], ["audio", "#/audio", "audio"],
+    ["explore", "#/explore", "compass"], ["image", "#/image", "image"], ["video", "#/video", "video"], ["audio", "#/audio", "audio"],
     ["apps", "#/apps", "layers"], ["library", "#/library", "film"],
   ];
   const links = new Map();
-  const nav = el("nav", { class: "nav-main", "aria-label": "Freefield" });
+  const nav = el("nav", { class: "nav-main", "aria-label": "KYNORA" });
   for (const [key, hash] of items) {
     const a = el("a", { href: hash }, t(`nav.${key}`));
     links.set(key, a);
@@ -113,9 +113,9 @@ export function topbar({ onLang }) {
     .map(([label, hash, ic]) => el("a", { class: "opt", href: hash, onclick: closePopover }, icon(ic), label))));
   const bar = el("header", { class: "topbar" },
     menuBtn,
-    el("a", { class: "logo", href: "#/", "aria-label": "Freefield" }, logoMark(), el("span", { class: "word" }, "freefield")),
+    el("a", { class: "logo", href: "#/", "aria-label": "KYNORA home" }, el("span", { class: "word" }, "KYNORA")),
     nav,
-    el("div", { class: "nav-right" }, vram, langBtn, gpuPill(), el("a", { class: "btn lime small cta", href: "#/image" }, icon("spark"), t("nav.create"))));
+    el("div", { class: "nav-right" }, vram, langBtn, gpuPill(), el("a", { class: "btn lime small cta", href: "#/video" }, icon("spark"), t("nav.create"))));
   attachMenus(bar, links);
   if (!pollTimer) pollGpu();
   return {

@@ -29,6 +29,7 @@
 // FREEFIELD_MAX_UPLOAD_MB, and each visitor sees only their own runs. Hosted or not, requests from other sites are
 // refused (guard.ts foreign()). FREEFIELD_OUT moves out/ (history, the run count), FREEFIELD_HOST the listening address.
 // web/examples/ holds one example per app, written by lab/publish.py; /api/apps carries it along.
+import { review, readCode } from "./review.ts";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
@@ -365,8 +366,9 @@ const server = createServer(async (req, res) => {
     const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
     const refusedOrigin = foreign(req, origins);
     if (refusedOrigin) return send(res, 403, { error: refusedOrigin });
+    if (parts[0] === "client") return await review(req,res,url,root,sendFile);
     if (guard.passcode) {
-      const key = url.searchParams.get("key");
+      const key = req.method==="POST" && url.pathname==="/" ? await readCode(req) : url.searchParams.get("key");
       const cookie = key !== null ? guard.login(key, !plainHttpToIp(req)) : null;
       if (cookie) {   // the passcode leaves the address bar and lives on as a cookie
         url.searchParams.delete("key");
@@ -376,7 +378,7 @@ const server = createServer(async (req, res) => {
       if (!guard.admits(req.headers.cookie)) {
         if (parts[0] === "api") return send(res, 401, { error: "this demo needs its passcode: open the link you were given" });
         res.writeHead(401, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-        return res.end(alwaysOn ? ownerDoor(alwaysOn, String(req.headers["accept-language"] ?? "")) : DOOR_HTML);
+        return res.end(alwaysOn ? ownerDoor(alwaysOn, String(req.headers["accept-language"] ?? "")) : DOOR_HTML.replace('method="get"','method="post"'));
       }
     }
     const visitor = guard.visitor(req.headers.cookie, !plainHttpToIp(req));   // hosted: this browser's id; locally undefined (no filter)
@@ -399,7 +401,7 @@ const server = createServer(async (req, res) => {
         if (!app?.workflowPath) return send(res, 404, { error: "no workflow" });
         const body = readFileSync(app.workflowPath);
         res.writeHead(200, { "content-type": "application/json; charset=utf-8", "content-length": body.byteLength, "cache-control": "no-cache",
-          "content-disposition": `attachment; filename="freefield-${app.id}.json"` });
+          "content-disposition": `attachment; filename="kynora-${app.id.replace(/^wan-/, "motion-")}.json"` });
         return res.end(body);
       }
       if (req.method === "POST" && area === "apps" && sub === "run") {
@@ -477,7 +479,7 @@ const server = createServer(async (req, res) => {
         if (id === "token" && req.method === "PUT") {
           // a token is a password to the owner's Hugging Face account: not over plain http to a bare IP (a Vast.ai port)
           if (plainHttpToIp(req)) {
-            return send(res, 400, { error: "open Freefield through its https link to paste a token (it is in the log, the line with trycloudflare.com): over plain http, anyone on the way could read it" });
+            return send(res, 400, { error: "open KYNORA through its https link to paste a token (it is in the log, the line with trycloudflare.com): over plain http, anyone on the way could read it" });
           }
           const body = await (await toRequest(req)).json().catch(() => null) as { token?: unknown } | null;
           if (!body || typeof body.token !== "string") throw new InputError('expected JSON { "token": "hf_..." }');
